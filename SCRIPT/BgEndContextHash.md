@@ -10,7 +10,7 @@ void BG_END_CONTEXT_HASH(Hash contextHash);
 ```
 
 ```
-Hashed version of 0xDC2BACD920D0A0DD.
+Hashed version of 0xDC2BACD920D0A0DD.f
 
 NativeDB Introduced: v323
 ```
