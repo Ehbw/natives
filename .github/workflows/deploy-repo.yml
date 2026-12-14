@@ -10,36 +10,16 @@ jobs:
     runs-on: ubuntu-24.04
     name: Build & Deploy
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v7
         with:
           path: './'
           fetch-depth: 2
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '26' 
-      - name: Install SSH key
-        uses: shimataro/ssh-key-action@v2
-        with:
-          key: ${{ secrets.NATIVE_DEPLOY_KEY }}
-          known_hosts: ${{ secrets.NATIVE_DEPLOY_KNOWN_HOSTS }}
-      - name: Acquire latest compat file
-        env:
-          NATIVE_DEPLOY_URL: ${{ secrets.NATIVE_DEPLOY_URL }}
-        run: |
-          echo "::add-mask::${{ secrets.NATIVE_REMOTE_URL }}"
-          mkdir ./in
-          . ./.ci/config.sh
-          rsync -e "ssh" -q --ignore-missing-args $NATIVE_DEPLOY_URL/$CONFIG_UPLOAD_COMPAT_FILE.lua ./in/$CONFIG_UPLOAD_COMPAT_FILE.lua
       - name: Run build
         run: |
           echo "::add-mask::${{ secrets.NATIVE_REMOTE_URL }}"
           set -xe
           bash ./.ci/setup-builder
           bash ./.ci/run-deploy
-      - name: Deploy
-        env:
-          NATIVE_DEPLOY_URL: ${{ secrets.NATIVE_DEPLOY_URL }}
-        run: |
-          echo "::add-mask::${{ secrets.NATIVE_REMOTE_URL }}"
-          rsync -e "ssh" -rq --exclude=*compat.lua* ./out/ $NATIVE_DEPLOY_URL
-          rsync -e "ssh" -rqb --backup-dir=./ --suffix=.bak --include=*compat.lua --exclude=* ./out/ $NATIVE_DEPLOY_URL
